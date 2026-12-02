@@ -60,7 +60,7 @@ public class BattleEntity : MonoBehaviour
         maxHealth = Mathf.Max(1, newMaxHealth);
         currentHealth = maxHealth;
         block = 0;
-        if (healthBar != null)
+        if (healthBar)
         {
             healthBar.SetMaxHealth(maxHealth);
         }
@@ -85,7 +85,7 @@ public class BattleEntity : MonoBehaviour
 
         if (remaining > 0){
             currentHealth = Mathf.Clamp(currentHealth - remaining, 0, maxHealth);
-            if (healthBar != null){
+            if (healthBar){
                 healthBar.SetHealth(currentHealth);
             }
         }
@@ -122,7 +122,7 @@ public class BattleEntity : MonoBehaviour
         }
 
         currentHealth = Mathf.Min(currentHealth + amount, maxHealth);
-        if (healthBar != null){
+        if (healthBar){
             healthBar.SetHealth(currentHealth);
         }
         Debug.Log($"{gameObject.name} healed {amount}. HP: {currentHealth}/{maxHealth}");
@@ -213,4 +213,13 @@ public class BattleEntity : MonoBehaviour
         }
     }
 
+    public void SetHealthValues(int current, int max)
+    {
+        maxHealth = Mathf.Max(1, max);
+        currentHealth = maxHealth;
+        if (healthBar){
+            healthBar.SetMaxHealth(maxHealth);
+            healthBar.SetHealth(currentHealth);
+        }
+    }
 }
