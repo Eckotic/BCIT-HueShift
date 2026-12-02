@@ -342,7 +342,7 @@ public class TurnManager : MonoBehaviour
         {
             deckManager.SetInputLocked(true);
         }
-        if (enemyVisual != null)
+        if (enemyVisual)
         {
             enemyVisual.PlayDeath();
         }
@@ -355,19 +355,31 @@ public class TurnManager : MonoBehaviour
     {
         yield return new WaitForSeconds(pauseBetweenFights);
 
+        RunManager run = RunManager.Instance;
+        run.EncounterCompleted();
+        if (player)
+        {
+            run.SavePlayerHealth(player.CurrentHealth, player.MaxHealth);
+        }
+
         int next = encounterIndex + 1;
         if (next < encounters.Count)
         {
-            LoadEncounter(next, true);
-            if (hud != null)
+            List<GameObject> offers = run.RollCardRewards(rewardChoicesCount);
+            CardRewardUI.Show(offers, player, () =>
             {
-                hud.ShowBanner($"{encounters[next].enemyName.ToUpperInvariant()}  {next + 1}/{encounters.Count}", EnemyAccent);
-            }
-            switchingFight = false;
-            if (deckManager != null)
-            {
-                deckManager.SetInputLocked(false);
-            }
+                // Later, this callback will open the Crossroads screen instead of directly loading `next`.
+                LoadEncounter(next, true);
+                if (hud)
+                {
+                    hud.ShowBanner($"{encounters[next].enemyName.ToUpperInvariant()}  {next + 1}/{encounters.Count}", EnemyAccent);
+                }
+                switchingFight = false;
+                if (deckManager)
+                {
+                    deckManager.SetInputLocked(false);
+                }
+            });
         }
         else
         {
