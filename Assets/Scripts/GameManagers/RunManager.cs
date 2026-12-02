@@ -48,7 +48,7 @@ public class RunManager : MonoBehaviour
         instance = this;
         DontDestroyOnLoad(gameObject);
     }
-
+    
     public void StartNewRun(IEnumerable<GameObject> startingDeck, 
         int startingMaxHP, IEnumerable<GameObject> rewardDeck = null)
     {
@@ -74,7 +74,49 @@ public class RunManager : MonoBehaviour
         _hasSavedHealth = true;
         _encountersCleared = 0;
     }
+    
+    public void ResetRun()
+    {
+        _masterDeck.Clear();
+        _hasSavedHealth = false;
+        _encountersCleared = 0;
+    }
 
+    public void EncounterCompleted()
+    {
+        _encountersCleared++;
+    }
+    
+    public void SavePlayerHealth(int current, int max)
+    {
+        _playerMaxHP = Mathf.Max(1, max);
+        _playerCurrentHP = Mathf.Clamp(current, 0, _playerMaxHP);
+        _hasSavedHealth = true;
+    }
+
+    #region Player Deck
+    public void AddCardToDeck(GameObject card)
+    {
+        if (!card)
+        {
+            return;
+        }
+        _masterDeck.Add(card);
+        Debug.Log($"RunState: Added {card.name} to deck : Total cards: {_masterDeck.Count}");
+    }
+    
+    public bool RemoveCardFromDeck(GameObject card)
+    {
+        bool removed = _masterDeck.Remove(card);
+        if (removed)
+        {
+            Debug.Log($"RunState: Removed {card.name} from deck : Total cards: {_masterDeck.Count}");
+        }
+        return removed;
+    }
+    
+    #endregion
+    
     #region Reward deck
     public void SetRewardDeck(IEnumerable<GameObject> rewardDeck)
     {
