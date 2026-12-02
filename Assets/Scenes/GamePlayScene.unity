@@ -1232,11 +1232,16 @@ MonoBehaviour:
   player: {fileID: 76131420}
   enemy: {fileID: 1896302822}
   enemyAttackDamage: 5
-  deckManager: {fileID: 0}
+  deckManager: {fileID: 1174710253}
   encounters:
   - {fileID: 11400000, guid: e8d0a64487543d144ba063480f76dcc6, type: 2}
   - {fileID: 11400000, guid: ec499c9527e0e164294e6ee8766e0fd7, type: 2}
   - {fileID: 11400000, guid: 1241f1b57a3dc564cbe3e070bb9e89b3, type: 2}
+  rewardDeck:
+  - {fileID: 7646252211898714685, guid: 3915b150a59211742847d432a995ddf5, type: 3}
+  - {fileID: 2306586003810752781, guid: 636342aa796626c4ebf3f22ba5e9755a, type: 3}
+  - {fileID: 7375493172941276619, guid: ff04b576b92849848baafb1392a0c10d, type: 3}
+  rewardChoicesCount: 2
   pauseBetweenFights: 1
   enemyActionGap: 0.45
   intentOffset: {x: 0, y: 10}

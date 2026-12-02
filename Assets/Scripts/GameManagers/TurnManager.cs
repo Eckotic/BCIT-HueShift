@@ -19,6 +19,10 @@ public class TurnManager : MonoBehaviour
     [Header("Run")]
     [Tooltip("The fights in order. Filled by HueShift > Build Enemies.")]
     [SerializeField] private List<EnemyData> encounters = new List<EnemyData>();
+    [Tooltip("Cards that can appear in post-battle rewards.")]
+    [SerializeField] private List<GameObject> rewardDeck = new List<GameObject>();
+    [Tooltip("How many cards are offered after each fight.")]
+    [SerializeField] private int rewardChoicesCount = 3;
     [Tooltip("Seconds between an enemy dying and the next one appearing.")]
     [SerializeField] private float pauseBetweenFights = 1f;
 
@@ -61,12 +65,28 @@ public class TurnManager : MonoBehaviour
         intentText = BattleUI.CreateIntentLabel();
         hud = BattleHUD.Create(player, enemy, deckManager, playerVisual, enemyVisual, EnemyTitle);
 
-        if (enemy != null)
+        if (enemy)
         {
             enemy.OnDied += HandleEnemyDied;
         }
-        if (player != null)
+        
+        RunManager run = RunManager.Instance;
+        
+        if (run.RewardDeck.Count == 0 && rewardDeck.Count > 0)
         {
+            run.SetRewardDeck(rewardDeck);
+        }
+        
+        if (player)
+        {
+            if (run.HasSavedHealth)
+            {
+                player.SetHealthValues(run.PlayerCurrentHP, run.PlayerMaxHP);
+            }
+            else
+            {
+                run.SavePlayerHealth(player.CurrentHealth, player.MaxHealth);
+            }
             player.OnDied += HandlePlayerDied;
         }
 
@@ -322,7 +342,7 @@ public class TurnManager : MonoBehaviour
         {
             deckManager.SetInputLocked(true);
         }
-        if (enemyVisual != null)
+        if (enemyVisual)
         {
             enemyVisual.PlayDeath();
         }
@@ -335,19 +355,32 @@ public class TurnManager : MonoBehaviour
     {
         yield return new WaitForSeconds(pauseBetweenFights);
 
+        RunManager run = RunManager.Instance;
+        run.EncounterCompleted();
+        if (player)
+        {
+            run.SavePlayerHealth(player.CurrentHealth, player.MaxHealth);
+        }
+
         int next = encounterIndex + 1;
         if (next < encounters.Count)
         {
-            LoadEncounter(next, true);
-            if (hud != null)
+            player.SetCardColor(CardColor.White);
+            List<GameObject> offers = run.RollCardRewards(rewardChoicesCount);
+            CardRewardUI.Show(offers, player, () =>
             {
-                hud.ShowBanner($"{encounters[next].enemyName.ToUpperInvariant()}  {next + 1}/{encounters.Count}", EnemyAccent);
-            }
-            switchingFight = false;
-            if (deckManager != null)
-            {
-                deckManager.SetInputLocked(false);
-            }
+                // Later, this callback will open the Crossroads screen instead of directly loading `next`.
+                LoadEncounter(next, true);
+                if (hud)
+                {
+                    hud.ShowBanner($"{encounters[next].enemyName.ToUpperInvariant()}  {next + 1}/{encounters.Count}", EnemyAccent);
+                }
+                switchingFight = false;
+                if (deckManager)
+                {
+                    deckManager.SetInputLocked(false);
+                }
+            });
         }
         else
         {
@@ -391,6 +424,7 @@ public class TurnManager : MonoBehaviour
 
     private void Restart()
     {
+        RunManager.Instance.ResetRun();
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 

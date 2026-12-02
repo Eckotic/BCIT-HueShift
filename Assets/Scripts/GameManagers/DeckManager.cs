@@ -123,21 +123,24 @@ public class DeckManager : MonoBehaviour
     // Between fights: hand and discard go back into the deck, shuffle, and draw a fresh hand.
     public void ResetForNewFight()
     {
-        foreach (GameObject cardInstance in hand)
-        {
-            if (instancePrefabs.TryGetValue(cardInstance, out GameObject sourcePrefab))
-            {
-                deck.Add(sourcePrefab);
-                instancePrefabs.Remove(cardInstance);
-            }
-            Destroy(cardInstance);
-        }
-        hand.Clear();
-        deck.AddRange(discard);
-        discard.Clear();
-        ShuffleDeck();
+        //foreach (GameObject cardInstance in hand)
+        //{
+        //    if (instancePrefabs.TryGetValue(cardInstance, out GameObject sourcePrefab))
+        //    {
+        //        deck.Add(sourcePrefab);
+        //        instancePrefabs.Remove(cardInstance);
+        //    }
+        //    Destroy(cardInstance);
+        //}
+        //hand.Clear();
+        //deck.AddRange(discard);
+        //discard.Clear();
+        //ShuffleDeck();
+        //Debug.Log($"New fight: deck reset to {deck.Count} cards.");
+        //StartPlayerTurn();
+        
+        ResetDeck();
         Debug.Log($"New fight: deck reset to {deck.Count} cards.");
-        StartPlayerTurn();
     }
 
     // Called at the end of the player's turn: every card still in hand goes to the discard pile.
@@ -180,7 +183,10 @@ public class DeckManager : MonoBehaviour
     private void BuildDeck()
     {
         deck.Clear();
-        foreach (GameObject prefab in cardPrefabs)
+        RunManager run = RunManager.Instance;
+        run.EnsureDeckInit(cardPrefabs);
+
+        foreach (GameObject prefab in run.MasterDeck)
         {
             deck.Add(prefab);
         }
@@ -193,6 +199,22 @@ public class DeckManager : MonoBehaviour
             int j = Random.Range(0, i + 1);
             (deck[i], deck[j]) = (deck[j], deck[i]);
         }
+    }
+
+    public void ResetDeck()
+    {
+        foreach (GameObject card in hand)
+        {
+            Destroy(card);
+        }
+        hand.Clear();
+        discard.Clear();
+        instancePrefabs.Clear();
+
+        BuildDeck();
+        ShuffleDeck();
+        Debug.Log($"deck reset.");
+        StartPlayerTurn();
     }
 
     // Hooked to clicking the draw pile in the scene. Off unless allowManualDraw is ticked (for testing).
