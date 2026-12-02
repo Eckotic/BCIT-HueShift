@@ -216,8 +216,9 @@ public class BattleEntity : MonoBehaviour
     public void SetHealthValues(int current, int max)
     {
         maxHealth = Mathf.Max(1, max);
-        currentHealth = maxHealth;
-        if (healthBar){
+        currentHealth = Mathf.Clamp(current, 0, maxHealth);
+        if (healthBar)
+        {
             healthBar.SetMaxHealth(maxHealth);
             healthBar.SetHealth(currentHealth);
         }

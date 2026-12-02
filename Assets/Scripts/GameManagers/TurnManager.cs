@@ -365,6 +365,7 @@ public class TurnManager : MonoBehaviour
         int next = encounterIndex + 1;
         if (next < encounters.Count)
         {
+            player.SetCardColor(CardColor.White);
             List<GameObject> offers = run.RollCardRewards(rewardChoicesCount);
             CardRewardUI.Show(offers, player, () =>
             {

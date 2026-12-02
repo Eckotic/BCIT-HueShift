@@ -18,7 +18,7 @@ public static class CardRewardUI
         }
 
         Canvas canvas = BattleUI.FindCanvas();
-        if (canvas)
+        if (!canvas)
         {
             Debug.LogWarning("CardRewardUI: No Canvas found");
             onComplete?.Invoke();

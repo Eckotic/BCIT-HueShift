@@ -123,21 +123,24 @@ public class DeckManager : MonoBehaviour
     // Between fights: hand and discard go back into the deck, shuffle, and draw a fresh hand.
     public void ResetForNewFight()
     {
-        foreach (GameObject cardInstance in hand)
-        {
-            if (instancePrefabs.TryGetValue(cardInstance, out GameObject sourcePrefab))
-            {
-                deck.Add(sourcePrefab);
-                instancePrefabs.Remove(cardInstance);
-            }
-            Destroy(cardInstance);
-        }
-        hand.Clear();
-        deck.AddRange(discard);
-        discard.Clear();
-        ShuffleDeck();
+        //foreach (GameObject cardInstance in hand)
+        //{
+        //    if (instancePrefabs.TryGetValue(cardInstance, out GameObject sourcePrefab))
+        //    {
+        //        deck.Add(sourcePrefab);
+        //        instancePrefabs.Remove(cardInstance);
+        //    }
+        //    Destroy(cardInstance);
+        //}
+        //hand.Clear();
+        //deck.AddRange(discard);
+        //discard.Clear();
+        //ShuffleDeck();
+        //Debug.Log($"New fight: deck reset to {deck.Count} cards.");
+        //StartPlayerTurn();
+        
+        ResetDeck();
         Debug.Log($"New fight: deck reset to {deck.Count} cards.");
-        StartPlayerTurn();
     }
 
     // Called at the end of the player's turn: every card still in hand goes to the discard pile.
