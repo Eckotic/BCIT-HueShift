@@ -114,6 +114,23 @@ public class RunManager : MonoBehaviour
         }
         return removed;
     }
+
+    //Load a deck if there is no master deck (like if we run a fight directly from editor)
+    public void EnsureDeckInit(IEnumerable<GameObject> defaultDeck)
+    {
+        if (_masterDeck.Count > 0 || defaultDeck == null)
+        {
+            return;
+        }
+
+        foreach (GameObject prefab in defaultDeck)
+        {
+            if (prefab != null)
+            {
+                _masterDeck.Add(prefab);
+            }
+        }
+    }
     
     #endregion
     

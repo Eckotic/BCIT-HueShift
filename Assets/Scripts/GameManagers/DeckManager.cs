@@ -180,7 +180,10 @@ public class DeckManager : MonoBehaviour
     private void BuildDeck()
     {
         deck.Clear();
-        foreach (GameObject prefab in cardPrefabs)
+        RunManager run = RunManager.Instance;
+        run.EnsureDeckInit(cardPrefabs);
+
+        foreach (GameObject prefab in run.MasterDeck)
         {
             deck.Add(prefab);
         }
@@ -193,6 +196,22 @@ public class DeckManager : MonoBehaviour
             int j = Random.Range(0, i + 1);
             (deck[i], deck[j]) = (deck[j], deck[i]);
         }
+    }
+
+    public void ResetDeck()
+    {
+        foreach (GameObject card in hand)
+        {
+            Destroy(card);
+        }
+        hand.Clear();
+        discard.Clear();
+        instancePrefabs.Clear();
+
+        BuildDeck();
+        ShuffleDeck();
+        Debug.Log($"deck reset.");
+        StartPlayerTurn();
     }
 
     // Hooked to clicking the draw pile in the scene. Off unless allowManualDraw is ticked (for testing).
