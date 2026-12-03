@@ -94,9 +94,9 @@ public static class CardRewardUI
             cardInstance.transform.localScale = Vector3.one * 1.15f;
 
             Card card = cardInstance.GetComponent<Card>();
-            if (card != null)
+            if (card)
             {
-                card.owner = playerOwner;
+                card.owner = null;
             }
 
             CardView view = cardInstance.GetComponent<CardView>();

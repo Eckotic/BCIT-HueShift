@@ -276,7 +276,7 @@ public static class CrossroadsUI
             cardObj.transform.localScale = Vector3.one * 0.8f;
 
             Card card = cardObj.GetComponent<Card>();
-            if (card != null) card.owner = playerOwner;
+            if (card != null) card.owner = null;
 
             CardView view = cardObj.GetComponent<CardView>();
             if (view != null) view.Refresh();

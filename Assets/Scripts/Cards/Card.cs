@@ -20,7 +20,7 @@ public class Card : MonoBehaviour
 
     // The owner's colour once this card's colour is mixed in. Colour shifts before the card
     // resolves, so this is the colour whose buff the card gets (and what its text previews).
-    protected CardColor ColorWhenPlayed => owner != null ? owner.PreviewShift(color) : color;
+    protected CardColor ColorWhenPlayed => owner != null ? owner.CurrentColor : CardColor.White;
 
     public int Cost => cost;
     public CardColor Color => color;
