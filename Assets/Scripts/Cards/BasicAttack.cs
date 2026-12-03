@@ -1,10 +1,8 @@
 using UnityEngine;
 using System.Collections;
 
-public class AttackExample : Card
+public class BasicAttack : Card
 {
-
-    [SerializeField] public BattleEntity target;
     int damage = 5;
 
     // Base damage plus the colour buff the player will have when this resolves.

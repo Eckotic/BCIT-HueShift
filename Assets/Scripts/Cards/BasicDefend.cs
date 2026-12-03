@@ -1,8 +1,7 @@
 using UnityEngine;
 
-public class DefendExample : Card
+public class BasicDefend : Card
 {
-    [SerializeField] public BattleEntity target;
     int block = 5;
 
     // Base block plus the colour buff the player will have when this resolves.

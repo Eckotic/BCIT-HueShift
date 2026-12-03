@@ -216,7 +216,7 @@ public class DeckManager : MonoBehaviour
     }
 
     // Draws one card into the hand. Returns false if nothing could be drawn.
-    private bool DrawOne()
+    private bool DrawOne() //BOOKMARK
     {
         if (hand.Count >= maxHandSize)
         {
@@ -248,24 +248,15 @@ public class DeckManager : MonoBehaviour
         if (drawnCard != null)
         {
             drawnCard.owner = playerTarget;
-        }
-
-        AttackExample attack = cardInstance.GetComponent<AttackExample>();
-        if (attack != null)
-        {
-            attack.target = enemyTarget;
-        }
-
-        DefendExample defend = cardInstance.GetComponent<DefendExample>();
-        if (defend != null)
-        {
-            defend.target = playerTarget;
-        }
-
-        BatteryCard battery = cardInstance.GetComponent<BatteryCard>();
-        if (battery != null)
-        {
-            battery.deck = this;
+            drawnCard.deck = this;
+            if (drawnCard.targetSelf)
+            {
+                drawnCard.target = playerTarget;
+            }
+            else
+            {
+                drawnCard.target = enemyTarget;
+            }
         }
 
         Button button = cardInstance.GetComponent<Button>();

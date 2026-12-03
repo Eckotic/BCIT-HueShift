@@ -33,9 +33,9 @@ public static class CardPrefabBuilder
             AssetDatabase.CreateFolder(OutParent, "Cards");
         }
 
-        GameObject strike = BuildCard<AttackExample>("Card_Strike", "Strike", 1, CardColor.Red, "Card_Red");
-        GameObject defend = BuildCard<DefendExample>("Card_Defend", "Defend", 1, CardColor.Blue, "Card_Blue");
-        GameObject battery = BuildCard<BatteryCard>("Card_Battery", "Battery", 0, CardColor.Yellow, "Card_Yellow");
+        GameObject strike = BuildCard<BasicAttack>("Card_Strike", "Strike", 1, CardColor.Red, "Card_Red");
+        GameObject defend = BuildCard<BasicDefend>("Card_Defend", "Defend", 1, CardColor.Blue, "Card_Blue");
+        GameObject battery = BuildCard<BasicIdeate>("Card_Ideate", "Ideate", 0, CardColor.Yellow, "Card_Yellow");
 
         AssetDatabase.SaveAssets();
 
