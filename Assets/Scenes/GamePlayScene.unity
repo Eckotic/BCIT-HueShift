@@ -1233,10 +1233,14 @@ MonoBehaviour:
   enemy: {fileID: 1896302822}
   enemyAttackDamage: 5
   deckManager: {fileID: 1174710253}
+  showMainMenuOnStart: 1
+  totalRunFloors: 5
   encounters:
   - {fileID: 11400000, guid: e8d0a64487543d144ba063480f76dcc6, type: 2}
   - {fileID: 11400000, guid: ec499c9527e0e164294e6ee8766e0fd7, type: 2}
   - {fileID: 11400000, guid: 1241f1b57a3dc564cbe3e070bb9e89b3, type: 2}
+  eliteEnemies: []
+  bossEnemies: []
   rewardDeck:
   - {fileID: 7646252211898714685, guid: 3915b150a59211742847d432a995ddf5, type: 3}
   - {fileID: 2306586003810752781, guid: 636342aa796626c4ebf3f22ba5e9755a, type: 3}

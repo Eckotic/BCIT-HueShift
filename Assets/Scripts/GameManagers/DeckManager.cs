@@ -48,6 +48,7 @@ public class DeckManager : MonoBehaviour
     private List<GameObject> hand = new List<GameObject>();
     private List<GameObject> discard = new List<GameObject>();
     private Dictionary<GameObject, GameObject> instancePrefabs = new Dictionary<GameObject, GameObject>();
+    public IReadOnlyList<GameObject> StarterCardPrefabs => cardPrefabs;
 
     void Start()
     {
@@ -123,22 +124,6 @@ public class DeckManager : MonoBehaviour
     // Between fights: hand and discard go back into the deck, shuffle, and draw a fresh hand.
     public void ResetForNewFight()
     {
-        //foreach (GameObject cardInstance in hand)
-        //{
-        //    if (instancePrefabs.TryGetValue(cardInstance, out GameObject sourcePrefab))
-        //    {
-        //        deck.Add(sourcePrefab);
-        //        instancePrefabs.Remove(cardInstance);
-        //    }
-        //    Destroy(cardInstance);
-        //}
-        //hand.Clear();
-        //deck.AddRange(discard);
-        //discard.Clear();
-        //ShuffleDeck();
-        //Debug.Log($"New fight: deck reset to {deck.Count} cards.");
-        //StartPlayerTurn();
-        
         ResetDeck();
         Debug.Log($"New fight: deck reset to {deck.Count} cards.");
     }
