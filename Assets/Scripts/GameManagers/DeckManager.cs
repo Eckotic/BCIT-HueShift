@@ -216,7 +216,7 @@ public class DeckManager : MonoBehaviour
     }
 
     // Draws one card into the hand. Returns false if nothing could be drawn.
-    private bool DrawOne() //BOOKMARK
+    public bool DrawOne() //BOOKMARK
     {
         if (hand.Count >= maxHandSize)
         {

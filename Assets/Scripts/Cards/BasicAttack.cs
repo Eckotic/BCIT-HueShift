@@ -18,7 +18,7 @@ public class BasicAttack : Card
 
     public override void playFromHand()
     {
-        CardManager.playerAttacksEnemy(FinalDamage, target);
+        CardManager.playerAttacksTarget(FinalDamage, target);
     }
 
 }

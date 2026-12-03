@@ -5,12 +5,12 @@ using UnityEngine;
 public class BasicIdeate : Card
 {
     // Set by DeckManager when the card is drawn.
-    [SerializeField] private int energyGain = 1;
+    [SerializeField] private int cardDraw = 1;
 
-    public override string Description => $"Gain {energyGain} energy.";
+    public override string Description => $"Draw {cardDraw} card.";
 
     public override void playFromHand()
     {
-        CardManager.playerGainsEnergy(energyGain, deck);
+        CardManager.playerDrawsCard(cardDraw, deck);
     }
 }

@@ -17,6 +17,6 @@ public class BasicDefend : Card
 
     public override void playFromHand()
     {
-        CardManager.playerGainsBlock(FinalBlock, target);
+        CardManager.targetGainsBlock(FinalBlock, target);
     }
 }
