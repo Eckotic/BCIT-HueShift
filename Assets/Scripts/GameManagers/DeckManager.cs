@@ -301,12 +301,11 @@ public class DeckManager : MonoBehaviour
             }
             // Pay first, so a 0-cost Battery nets +1.
             currentEnergy -= card.Cost;
-            // Shift colour before the card resolves, so the card gets the new colour's buff.
+            card.playFromHand();
             if (playerTarget != null)
             {
                 playerTarget.ShiftColor(card.Color);
             }
-            card.playFromHand();
         }
 
         hand.Remove(cardInstance);
