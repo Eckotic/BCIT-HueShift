@@ -3,7 +3,7 @@ using System.Collections;
 
 public class Seethe : Card
 {
-    int damage = 5;
+    int damage = 2;
 
     // Base damage plus the colour buff the player will have when this resolves.
     int FinalDamage => owner != null ? owner.OutgoingDamage(damage, ColorWhenPlayed) : damage;
