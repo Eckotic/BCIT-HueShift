@@ -17,6 +17,7 @@ public class TurnManager : MonoBehaviour
     [SerializeField] private DeckManager deckManager;
 
     [Header("Run")]
+    [SerializeField] private bool showMainMenuOnStart = true;
     [Tooltip("The fights in order. Filled by HueShift > Build Enemies.")]
     [SerializeField] private List<EnemyData> encounters = new List<EnemyData>();
     [Tooltip("Cards that can appear in post-battle rewards.")]
@@ -69,33 +70,33 @@ public class TurnManager : MonoBehaviour
         {
             enemy.OnDied += HandleEnemyDied;
         }
-        
+        if (player)
+        {
+            player.OnDied += HandlePlayerDied;
+        }
+
         RunManager run = RunManager.Instance;
-        
         if (run.RewardDeck.Count == 0 && rewardDeck.Count > 0)
         {
             run.SetRewardDeck(rewardDeck);
         }
-        
-        if (player)
-        {
-            if (run.HasSavedHealth)
-            {
-                player.SetHealthValues(run.PlayerCurrentHP, run.PlayerMaxHP);
-            }
-            else
-            {
-                run.SavePlayerHealth(player.CurrentHealth, player.MaxHealth);
-            }
-            player.OnDied += HandlePlayerDied;
-        }
 
-        if (encounters.Count > 0)
+        if (showMainMenuOnStart)
         {
-            LoadEncounter(0, false);
+            if (deckManager) deckManager.SetInputLocked(true);
+            if (hud != null) hud.SetEndTurnInteractable(false);
+
+            MainMenuUI.Show(TempFunc);
         }
-        UpdateIntent();
-        StartCoroutine(OpeningBanner());
+        else
+        {
+            // BeginFreshRun();
+        }
+    }
+
+    void TempFunc()
+    {
+        Debug.Log("Showing");
     }
 
     void OnDestroy()
