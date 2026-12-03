@@ -286,8 +286,8 @@ GameObject:
   - component: {fileID: 6176524606611177095}
   - component: {fileID: 8282178669427329733}
   - component: {fileID: 1959633493228319008}
-  - component: {fileID: 9150040941243144825}
   - component: {fileID: 4940219957229685664}
+  - component: {fileID: 8252923122141635406}
   m_Layer: 0
   m_Name: Card_Strike
   m_TagString: Untagged
@@ -399,26 +399,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &9150040941243144825
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7375493172941276619}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 15f9d748534f10e209cf2ed06ccc6c5b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AttackExample
-  cost: 1
-  color: 0
-  cardName: Strike
-  description: 
-  owner: {fileID: 0}
-  deck: {fileID: 0}
-  target: {fileID: 0}
-  targetSelf: 0
 --- !u!114 &4940219957229685664
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -434,6 +414,26 @@ MonoBehaviour:
   costText: {fileID: 7869348443814584157}
   nameText: {fileID: 8144826481181855017}
   descriptionText: {fileID: 6568261996198101320}
+--- !u!114 &8252923122141635406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7375493172941276619}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 050ff48e05fc940e2a8ffb55b833dd5e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BasicAttack
+  cost: 1
+  color: 0
+  cardName: Strike
+  description: 
+  owner: {fileID: 0}
+  deck: {fileID: 0}
+  target: {fileID: 0}
+  targetSelf: 0
 --- !u!1 &8845500148315126935
 GameObject:
   m_ObjectHideFlags: 0
