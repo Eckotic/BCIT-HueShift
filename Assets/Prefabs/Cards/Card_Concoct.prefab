@@ -433,7 +433,7 @@ MonoBehaviour:
   owner: {fileID: 0}
   deck: {fileID: 0}
   target: {fileID: 0}
-  targetSelf: 0
+  targetSelf: 1
 --- !u!1 &8845500148315126935
 GameObject:
   m_ObjectHideFlags: 0
