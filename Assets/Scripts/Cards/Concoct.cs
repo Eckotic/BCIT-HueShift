@@ -2,13 +2,13 @@ using UnityEngine;
 
 public class Concoct : Card
 {
-    int block = 5;
-    int draw = 1;
+    int block = 3;
+    int energy = 1;
 
     // Base block plus the colour buff the player will have when this resolves.
     int FinalBlock => owner != null ? owner.BlockGain(block, ColorWhenPlayed) : block;
 
-    public override string Description => $"Gain {FinalBlock} block. Draw {draw} card";
+    public override string Description => $"Gain {FinalBlock} block. Gain {energy} energy";
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -19,6 +19,6 @@ public class Concoct : Card
     public override void playFromHand()
     {
         CardManager.targetGainsBlock(FinalBlock, target);
-        CardManager.playerDrawsCard(draw, deck);
+        deck.GainEnergy(energy);
     }
 }

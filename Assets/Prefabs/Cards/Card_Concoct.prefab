@@ -426,7 +426,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b44e24048e4c53d1eaef52f67ca26e22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Concoct
-  cost: 1
+  cost: 0
   color: 3
   cardName: Concoct
   description: 
