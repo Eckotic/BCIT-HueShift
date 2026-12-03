@@ -1234,7 +1234,7 @@ MonoBehaviour:
   enemyAttackDamage: 5
   deckManager: {fileID: 1174710253}
   showMainMenuOnStart: 1
-  totalRunFloors: 5
+  totalRunFloors: 10
   encounters:
   - {fileID: 11400000, guid: e8d0a64487543d144ba063480f76dcc6, type: 2}
   - {fileID: 11400000, guid: ec499c9527e0e164294e6ee8766e0fd7, type: 2}
