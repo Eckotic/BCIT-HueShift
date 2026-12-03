@@ -324,7 +324,7 @@ MonoBehaviour:
   blueBlockBonus: 3
   purpleDamageBonus: 2
   purpleBlockBonus: 2
-  greenHealPerTurn: 3
+  greenHealPerTurn: 5
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
