@@ -316,7 +316,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BattleEntity
   currentHealth: 0
-  maxHealth: 100
+  maxHealth: 50
   block: 0
   healthBar: {fileID: 76131419}
   startingColor: 6
