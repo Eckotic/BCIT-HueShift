@@ -419,7 +419,7 @@ MonoBehaviour:
   deck: {fileID: 0}
   target: {fileID: 0}
   targetSelf: 1
-  energyGain: 1
+  cardDraw: 1
 --- !u!114 &1922122518560768214
 MonoBehaviour:
   m_ObjectHideFlags: 0

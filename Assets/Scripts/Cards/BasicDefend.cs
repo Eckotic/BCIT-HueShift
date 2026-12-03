@@ -7,7 +7,7 @@ public class BasicDefend : Card
     // Base block plus the colour buff the player will have when this resolves.
     int FinalBlock => owner != null ? owner.BlockGain(block, ColorWhenPlayed) : block;
 
-    public override string Description => $"Gain {FinalBlock} block.";
+    public override string Description => $"Gain {FinalBlock} block";
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()

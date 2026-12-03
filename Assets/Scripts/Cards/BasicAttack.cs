@@ -8,7 +8,7 @@ public class BasicAttack : Card
     // Base damage plus the colour buff the player will have when this resolves.
     int FinalDamage => owner != null ? owner.OutgoingDamage(damage, ColorWhenPlayed) : damage;
 
-    public override string Description => $"Deal {FinalDamage} damage.";
+    public override string Description => $"Deal {FinalDamage} damage";
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()

@@ -1242,10 +1242,10 @@ MonoBehaviour:
   eliteEnemies: []
   bossEnemies: []
   rewardDeck:
-  - {fileID: 7646252211898714685, guid: 3915b150a59211742847d432a995ddf5, type: 3}
-  - {fileID: 2306586003810752781, guid: 636342aa796626c4ebf3f22ba5e9755a, type: 3}
-  - {fileID: 7375493172941276619, guid: ff04b576b92849848baafb1392a0c10d, type: 3}
-  rewardChoicesCount: 2
+  - {fileID: 7375493172941276619, guid: c99caf089909a6a409eff93c906270de, type: 3}
+  - {fileID: 7375493172941276619, guid: c99caf089909a6a409eff93c906270de, type: 3}
+  - {fileID: 7375493172941276619, guid: c99caf089909a6a409eff93c906270de, type: 3}
+  rewardChoicesCount: 3
   pauseBetweenFights: 1
   enemyActionGap: 0.45
   intentOffset: {x: 0, y: 10}
