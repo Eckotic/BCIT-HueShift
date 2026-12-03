@@ -19,7 +19,7 @@ public class BattleEntity : MonoBehaviour
     [SerializeField] private int purpleDamageBonus = 2;
     [SerializeField] private int purpleBlockBonus = 2;
     [Tooltip("HP recovered at the start of this entity's turn while Green.")]
-    [SerializeField] private int greenHealPerTurn = 3;
+    [SerializeField] private int greenHealPerTurn = 5;
 
     private CardColor currentColor;
 
@@ -70,12 +70,14 @@ public class BattleEntity : MonoBehaviour
     //TODO: make this look nicer in the future
     public void TakeDamage(int amount)
     {
-        if (amount <= 0 || currentHealth <= 0){
+        if (amount <= 0 || currentHealth <= 0)
+        {
             return;
         }
 
         // Orange: damage received is doubled.
-        if (currentColor == CardColor.Orange){
+        if (currentColor == CardColor.Orange)
+        {
             amount *= 2;
         }
 
@@ -83,9 +85,11 @@ public class BattleEntity : MonoBehaviour
         block -= absorbed;
         int remaining = amount - absorbed;
 
-        if (remaining > 0){
+        if (remaining > 0)
+        {
             currentHealth = Mathf.Clamp(currentHealth - remaining, 0, maxHealth);
-            if (healthBar){
+            if (healthBar)
+            {
                 healthBar.SetHealth(currentHealth);
             }
         }
@@ -93,7 +97,8 @@ public class BattleEntity : MonoBehaviour
         Debug.Log($"{gameObject.name} took {amount} damage ({absorbed} absorbed by block). HP: {currentHealth}/{maxHealth}, Block: {block}");
         OnDamaged?.Invoke(remaining, absorbed);
 
-        if (currentHealth <= 0){
+        if (currentHealth <= 0)
+        {
             Debug.Log($"{gameObject.name} is now dead!");
             OnDied?.Invoke();
         }
@@ -101,7 +106,8 @@ public class BattleEntity : MonoBehaviour
 
     public void GainBlock(int amount)
     {
-        if (amount <= 0){
+        if (amount <= 0)
+        {
             return;
         }
 
@@ -117,12 +123,14 @@ public class BattleEntity : MonoBehaviour
 
     public void Heal(int amount)
     {
-        if (amount <= 0 || currentHealth <= 0){
+        if (amount <= 0 || currentHealth <= 0)
+        {
             return;
         }
 
         currentHealth = Mathf.Min(currentHealth + amount, maxHealth);
-        if (healthBar){
+        if (healthBar)
+        {
             healthBar.SetHealth(currentHealth);
         }
         Debug.Log($"{gameObject.name} healed {amount}. HP: {currentHealth}/{maxHealth}");

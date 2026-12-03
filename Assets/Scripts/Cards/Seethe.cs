@@ -1,16 +1,14 @@
 using UnityEngine;
 using System.Collections;
 
-public class AttackExample : Card
+public class Seethe : Card
 {
-
-    [SerializeField] public BattleEntity target;
-    int damage = 5;
+    int damage = 2;
 
     // Base damage plus the colour buff the player will have when this resolves.
     int FinalDamage => owner != null ? owner.OutgoingDamage(damage, ColorWhenPlayed) : damage;
 
-    public override string Description => $"Deal {FinalDamage} damage.";
+    public override string Description => $"Deal {FinalDamage} damage to self\n Draw 2 cards";
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -20,7 +18,8 @@ public class AttackExample : Card
 
     public override void playFromHand()
     {
-        CardManager.playerAttacksEnemy(FinalDamage, target);
+        CardManager.playerAttacksTarget(FinalDamage, target);
+        CardManager.playerDrawsCard(2, deck);
     }
 
 }

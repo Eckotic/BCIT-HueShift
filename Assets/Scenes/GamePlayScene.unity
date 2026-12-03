@@ -316,7 +316,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BattleEntity
   currentHealth: 0
-  maxHealth: 100
+  maxHealth: 50
   block: 0
   healthBar: {fileID: 76131419}
   startingColor: 6
@@ -324,7 +324,7 @@ MonoBehaviour:
   blueBlockBonus: 3
   purpleDamageBonus: 2
   purpleBlockBonus: 2
-  greenHealPerTurn: 3
+  greenHealPerTurn: 5
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -1234,7 +1234,7 @@ MonoBehaviour:
   enemyAttackDamage: 5
   deckManager: {fileID: 1174710253}
   showMainMenuOnStart: 1
-  totalRunFloors: 5
+  totalRunFloors: 10
   encounters:
   - {fileID: 11400000, guid: e8d0a64487543d144ba063480f76dcc6, type: 2}
   - {fileID: 11400000, guid: ec499c9527e0e164294e6ee8766e0fd7, type: 2}
@@ -1242,10 +1242,19 @@ MonoBehaviour:
   eliteEnemies: []
   bossEnemies: []
   rewardDeck:
-  - {fileID: 7646252211898714685, guid: 3915b150a59211742847d432a995ddf5, type: 3}
-  - {fileID: 2306586003810752781, guid: 636342aa796626c4ebf3f22ba5e9755a, type: 3}
-  - {fileID: 7375493172941276619, guid: ff04b576b92849848baafb1392a0c10d, type: 3}
-  rewardChoicesCount: 2
+  - {fileID: 7375493172941276619, guid: 8a57d59174534442e91ebd8585bfa869, type: 3}
+  - {fileID: 7375493172941276619, guid: c9add9f9b13e03647bdb66e474432cc6, type: 3}
+  - {fileID: 7375493172941276619, guid: 0ef1193d21a2a5668bddce961f2be031, type: 3}
+  - {fileID: 7375493172941276619, guid: e8623036ff22a8e93b21fdb646dd5817, type: 3}
+  - {fileID: 7375493172941276619, guid: bc4ed08a7e4b3fffb9d5ef2dead8f715, type: 3}
+  - {fileID: 7375493172941276619, guid: c99caf089909a6a409eff93c906270de, type: 3}
+  - {fileID: 7375493172941276619, guid: 01262e787a6ad8bed89a2fddd4d2aa64, type: 3}
+  - {fileID: 7375493172941276619, guid: fee2b7b0c595a423180507425e7a20a5, type: 3}
+  - {fileID: 7375493172941276619, guid: b24af41d00be2e34686e3b76cf5b8f72, type: 3}
+  - {fileID: 7375493172941276619, guid: deb79c3535f8e4c44a1828972b4776f7, type: 3}
+  - {fileID: 7375493172941276619, guid: 4fb41841681d49f82b5bca30f40506c9, type: 3}
+  - {fileID: 7375493172941276619, guid: fa74f07d8d594365cba275d71309a3f5, type: 3}
+  rewardChoicesCount: 3
   pauseBetweenFights: 1
   enemyActionGap: 0.45
   intentOffset: {x: 0, y: 10}

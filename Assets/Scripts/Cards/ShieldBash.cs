@@ -1,14 +1,13 @@
 using UnityEngine;
 
-public class DefendExample : Card
+public class ShieldBash : Card
 {
-    [SerializeField] public BattleEntity target;
-    int block = 5;
+    int block = 8;
 
     // Base block plus the colour buff the player will have when this resolves.
     int FinalBlock => owner != null ? owner.BlockGain(block, ColorWhenPlayed) : block;
 
-    public override string Description => $"Gain {FinalBlock} block.";
+    public override string Description => $"Gain {FinalBlock} block. Deal damage equal to block gained";
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -18,6 +17,7 @@ public class DefendExample : Card
 
     public override void playFromHand()
     {
-        CardManager.playerGainsBlock(FinalBlock, target);
+        CardManager.targetGainsBlock(FinalBlock, owner);
+        CardManager.playerAttacksTarget(FinalBlock, target);
     }
 }

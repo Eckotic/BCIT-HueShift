@@ -11,11 +11,17 @@ public class Card : MonoBehaviour
     [Tooltip("Fallback rules text. Card types that compute their own text (Strike, Defend, Battery) ignore this.")]
     [SerializeField, TextArea] protected string description;
 
-    // Who plays this card (the player). Set by DeckManager when the card is drawn.
+    // Variables set by the DeckManager which card effects rely on
     [HideInInspector] public BattleEntity owner;
-    
+    [HideInInspector] public DeckManager deck;
+    [HideInInspector] public BattleEntity target;
+    [SerializeField] public bool targetSelf;
+
+
+    // The owner's colour once this card's colour is mixed in. Colour shifts before the card
+    // resolves, so this is the colour whose buff the card gets (and what its text previews).
     protected CardColor ColorWhenPlayed => owner != null ? owner.CurrentColor : CardColor.White;
-    
+
     public int Cost => cost;
     public CardColor Color => color;
     public string CardName => string.IsNullOrEmpty(cardName) ? gameObject.name.Replace("(Clone)", "").Trim() : cardName;

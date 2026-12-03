@@ -670,7 +670,7 @@ public class BattleHUD : MonoBehaviour
         }
         PrepareFlyingCard(cardObject, rect, out CanvasGroup group);
 
-        bool isAttack = card is AttackExample;
+        bool isAttack = !(card.targetSelf);
         EntityVisual target = isAttack ? enemyVisual : playerVisual;
         Vector3 targetPos = rect.position + Vector3.up * 300f;
         if (target != null && target.Body != null && Camera.main != null)
