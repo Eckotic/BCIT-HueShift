@@ -4,9 +4,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Runs the battle: player turn -> enemy turn, enemy moves and intent, win/lose,
-// and the run of encounters (enemy dies -> next enemy -> ... -> Victory).
-// The enemy turn plays out as a short sequence (banner, wind-up, hit) so it reads clearly.
 public class TurnManager : MonoBehaviour
 {
     [SerializeField] private BattleEntity player;
@@ -16,15 +13,20 @@ public class TurnManager : MonoBehaviour
     [Tooltip("Found automatically in the scene if left empty.")]
     [SerializeField] private DeckManager deckManager;
 
-    [Header("Run")]
+    [Header("Run & Crossroads")]
     [SerializeField] private bool showMainMenuOnStart = true;
-    [Tooltip("The fights in order. Filled by HueShift > Build Enemies.")]
+    [SerializeField] private int totalRunFloors = 5;
+    [Tooltip("Standard enemy pool. Filled by HueShift > Build Enemies.")]
     [SerializeField] private List<EnemyData> encounters = new List<EnemyData>();
+    [Tooltip("Optional separate Elite pool. Falls back to scaled standard enemies if empty.")]
+    [SerializeField] private List<EnemyData> eliteEnemies = new List<EnemyData>();
+    [Tooltip("Optional separate Boss pool. Falls back to heavily scaled standard enemies if empty.")]
+    [SerializeField] private List<EnemyData> bossEnemies = new List<EnemyData>();
     [Tooltip("Cards that can appear in post-battle rewards.")]
     [SerializeField] private List<GameObject> rewardDeck = new List<GameObject>();
     [Tooltip("How many cards are offered after each fight.")]
     [SerializeField] private int rewardChoicesCount = 3;
-    [Tooltip("Seconds between an enemy dying and the next one appearing.")]
+    [Tooltip("Seconds between an enemy dying and the reward/crossroads screen appearing.")]
     [SerializeField] private float pauseBetweenFights = 1f;
 
     [Header("Pacing")]
@@ -42,14 +44,13 @@ public class TurnManager : MonoBehaviour
     private EntityVisual enemyVisual;
     private EntityVisual playerVisual;
     private TMP_Text intentText;
-    private int encounterIndex;
+    private EncounterSetup activeEncounter;
     private int moveIndex;
     private bool battleOver;
     private bool switchingFight;
     private bool enemyTurnRunning;
 
-    private EnemyData CurrentEnemy =>
-        encounters.Count > 0 && encounterIndex < encounters.Count ? encounters[encounterIndex] : null;
+    private EnemyData CurrentEnemy => activeEncounter != null ? activeEncounter.baseEnemy : null;
 
     void Awake()
     {
@@ -76,6 +77,7 @@ public class TurnManager : MonoBehaviour
         }
 
         RunManager run = RunManager.Instance;
+        run.ConfigurePools(encounters, eliteEnemies, bossEnemies, totalRunFloors);
         if (run.RewardDeck.Count == 0 && rewardDeck.Count > 0)
         {
             run.SetRewardDeck(rewardDeck);
@@ -86,17 +88,40 @@ public class TurnManager : MonoBehaviour
             if (deckManager) deckManager.SetInputLocked(true);
             if (hud != null) hud.SetEndTurnInteractable(false);
 
-            MainMenuUI.Show(TempFunc);
+            MainMenuUI.Show(() => BeginFreshRun());
         }
         else
         {
-            // BeginFreshRun();
+            BeginFreshRun();
         }
     }
 
-    void TempFunc()
+    private void BeginFreshRun()
     {
-        Debug.Log("Showing");
+        RunManager run = RunManager.Instance;
+        IReadOnlyList<GameObject> starterDeck = deckManager != null ? deckManager.StarterCardPrefabs : null;
+        int startingMaxHP = player != null ? player.MaxHealth : 100;
+
+        run.StartNewRun(starterDeck, startingMaxHP, rewardDeck);
+
+        if (player != null)
+        {
+            player.SetHealthValues(run.PlayerCurrentHP, run.PlayerMaxHP);
+            player.ResetBlock();
+            player.SetCardColor(CardColor.White);
+        }
+
+        EncounterSetup firstFight = run.BuildEncounterForFloor(1, false, false);
+        if (firstFight != null)
+        {
+            LoadEncounter(firstFight, true);
+        }
+
+        if (deckManager != null) deckManager.SetInputLocked(false);
+        if (hud != null) hud.SetEndTurnInteractable(true);
+
+        UpdateIntent();
+        StartCoroutine(OpeningBanner());
     }
 
     void OnDestroy()
@@ -111,22 +136,19 @@ public class TurnManager : MonoBehaviour
         }
     }
 
-    // Keeps the intent pill above the enemy sprite, bobbing gently.
     void LateUpdate()
     {
-        if (intentText == null || enemyVisual == null || enemyVisual.Body == null || Camera.main == null)
+        if (!intentText || !enemyVisual || !enemyVisual.Body || !Camera.main)
         {
             return;
         }
         RectTransform label = intentText.transform.parent as RectTransform;
-        if (label == null || label.GetComponent<Canvas>() != null)
+        if (!label || label.GetComponent<Canvas>() != null)
         {
             label = intentText.rectTransform;
         }
         float bob = Mathf.Sin(Time.time * 2.5f) * 4f;
 
-        // Docked just under the enemy's status panel, centred on it, so it reads as part of the
-        // enemy's info and can never overlap the panel. (Intent Offset nudges it.)
         if (hud != null)
         {
             Vector3 anchor = hud.EnemyPanelBottomCentre();
@@ -136,7 +158,6 @@ public class TurnManager : MonoBehaviour
             return;
         }
 
-        // Fallback without the HUD: above the art you can actually see.
         Bounds bounds = enemyVisual.VisibleBounds();
         Vector3 screen = Camera.main.WorldToScreenPoint(new Vector3(bounds.center.x, bounds.max.y, bounds.center.z));
         label.position = screen + (Vector3)intentOffset + Vector3.up * bob;
@@ -145,13 +166,12 @@ public class TurnManager : MonoBehaviour
     private IEnumerator OpeningBanner()
     {
         yield return new WaitForSeconds(0.5f);
-        if (hud != null && !battleOver)
+        if (hud && !battleOver)
         {
             hud.ShowBanner("YOUR TURN", PlayerAccent);
         }
     }
 
-    // Hooked to the End Turn button.
     public void EndTurn()
     {
         if (battleOver || switchingFight || enemyTurnRunning)
@@ -164,39 +184,35 @@ public class TurnManager : MonoBehaviour
     private IEnumerator EnemyTurn()
     {
         enemyTurnRunning = true;
-        if (hud != null)
+        if (hud)
         {
             hud.SetEndTurnInteractable(false);
         }
 
-        // 1. Player's turn ends: the leftover hand flies to the discard pile.
-        if (deckManager != null)
+        if (deckManager)
         {
             deckManager.SetInputLocked(true);
             deckManager.DiscardHand();
         }
         yield return new WaitForSeconds(0.35f);
 
-        // 2. Enemy's turn.
-        Debug.Log("Enemy's turn.");
-        float bannerTime = hud != null ? hud.ShowBanner("ENEMY TURN", EnemyAccent) : 0f;
+        float bannerTime = hud ? hud.ShowBanner("ENEMY TURN", EnemyAccent) : 0f;
         yield return new WaitForSeconds(bannerTime + 0.1f);
 
-        if (enemy != null && !enemy.IsDead)
+        if (enemy && !enemy.IsDead)
         {
-            enemy.ResetBlock();   // its block from last turn wears off
-            enemy.StartOwnTurn(); // Green heals, Black wears off
+            enemy.ResetBlock();
+            enemy.StartOwnTurn();
 
             EnemyMove move = CurrentMove();
-            // Yellow: the enemy does its move twice.
             int times = enemy.CurrentColor == CardColor.Yellow ? 2 : 1;
             for (int i = 0; i < times && !battleOver; i++)
             {
-                if (move.type == EnemyMoveType.Attack && enemyVisual != null && playerVisual != null)
+                if (move.type == EnemyMoveType.Attack && enemyVisual && playerVisual)
                 {
                     enemyVisual.Lunge(playerVisual.transform.position);
                     Sfx.Play(t => t.enemyAttack, 0.8f, 0.1f);
-                    yield return new WaitForSeconds(0.2f); // land the hit on the strike frame
+                    yield return new WaitForSeconds(0.2f);
                 }
                 DoMove(move);
                 yield return new WaitForSeconds(enemyActionGap);
@@ -207,42 +223,46 @@ public class TurnManager : MonoBehaviour
         if (battleOver)
         {
             enemyTurnRunning = false;
-            yield break; // the player died
+            yield break;
         }
 
-        // 3. Back to the player: block wears off, colour effects tick, a fresh hand is drawn.
-        if (player != null)
+        if (player)
         {
             player.ResetBlock();
             player.StartOwnTurn();
         }
 
-        Debug.Log("Back to player's turn.");
-        if (hud != null)
+        if (hud )
         {
             hud.ShowBanner("YOUR TURN", PlayerAccent);
         }
         yield return new WaitForSeconds(0.3f);
 
-        if (deckManager != null)
+        if (deckManager)
         {
-            deckManager.StartPlayerTurn(); // Yellow gives bonus energy here
+            deckManager.StartPlayerTurn();
             deckManager.SetInputLocked(false);
         }
         UpdateIntent();
         enemyTurnRunning = false;
-        if (hud != null)
+        if (hud)
         {
             hud.SetEndTurnInteractable(true);
         }
     }
 
-    // ---------- Enemy moves ----------
+    #region Enemy Action
+
+    private int ScaledMoveAmount(EnemyMove move)
+    {
+        int bonus = activeEncounter != null ? activeEncounter.flatBonusPower : 0;
+        return Mathf.Max(1, move.amount + bonus);
+    }
 
     private EnemyMove CurrentMove()
     {
         EnemyData data = CurrentEnemy;
-        if (data == null || data.moves.Count == 0)
+        if (@data || data.moves.Count == 0)
         {
             return new EnemyMove(EnemyMoveType.Attack, enemyAttackDamage);
         }
@@ -251,30 +271,30 @@ public class TurnManager : MonoBehaviour
 
     private void DoMove(EnemyMove move)
     {
+        int amount = ScaledMoveAmount(move);
         switch (move.type)
         {
             case EnemyMoveType.Attack:
-                if (player != null)
+                if (player)
                 {
-                    player.TakeDamage(enemy.OutgoingDamage(move.amount));
+                    player.TakeDamage(enemy.OutgoingDamage(amount));
                 }
                 break;
             case EnemyMoveType.Block:
-                enemy.GainBlock(enemy.BlockGain(move.amount, enemy.CurrentColor));
+                enemy.GainBlock(enemy.BlockGain(amount, enemy.CurrentColor));
                 break;
         }
     }
 
-    // Shows what the enemy will do on its next turn, with its colour buffs already counted.
     private void UpdateIntent()
     {
-        if (intentText == null)
+        if (!intentText)
         {
             return;
         }
-        bool show = !(battleOver || enemy == null || enemy.IsDead);
+        bool show = !(battleOver || !enemy || enemy.IsDead);
         Transform pill = intentText.transform.parent;
-        if (pill != null && pill.GetComponent<Canvas>() == null)
+        if (pill && !pill.GetComponent<Canvas>())
         {
             pill.gameObject.SetActive(show);
         }
@@ -284,29 +304,32 @@ public class TurnManager : MonoBehaviour
             return;
         }
 
-        // The enemy's name and fight number are on its status panel; the pill shows only the move.
         EnemyMove move = CurrentMove();
+        int amount = ScaledMoveAmount(move);
         string times = enemy.CurrentColor == CardColor.Yellow ? "  x2" : "";
         if (move.type == EnemyMoveType.Attack)
         {
-            intentText.text = $"<color=#FF6B6B>ATTACK {enemy.OutgoingDamage(move.amount)}{times}</color>";
+            intentText.text = $"<color=#FF6B6B>ATTACK {enemy.OutgoingDamage(amount)}{times}</color>";
         }
         else
         {
-            intentText.text = $"<color=#6BB8FF>BLOCK {enemy.BlockGain(move.amount, enemy.CurrentColor)}{times}</color>";
+            intentText.text = $"<color=#6BB8FF>BLOCK {enemy.BlockGain(amount, enemy.CurrentColor)}{times}</color>";
         }
     }
+    
+    #endregion
 
-    // ---------- Encounters, win and lose ----------
+    #region Encounters, Crossroads, Win & Lose 
 
-    private void LoadEncounter(int index, bool resetPlayerSide)
+    private void LoadEncounter(EncounterSetup setup, bool resetPlayerSide)
     {
-        encounterIndex = index;
+        activeEncounter = setup;
+        RunManager.Instance.SetActiveEncounter(setup);
         moveIndex = 0;
-        EnemyData data = encounters[index];
 
-        enemy.Setup(data.maxHealth, data.color);
-        if (enemyVisual != null)
+        EnemyData data = setup.baseEnemy;
+        enemy.Setup(setup.scaledMaxHealth, setup.color);
+        if (enemyVisual && data)
         {
             enemyVisual.SetLook(data.bodySprite, data.outlineSprite, data.tintBody);
             enemyVisual.PlayEntrance();
@@ -315,19 +338,19 @@ public class TurnManager : MonoBehaviour
 
         if (resetPlayerSide)
         {
-            // HP carries over between fights; block and colour start fresh.
-            if (player != null)
+            if (player)
             {
+                player.SetHealthValues(RunManager.Instance.PlayerCurrentHP, RunManager.Instance.PlayerMaxHP);
                 player.ResetBlock();
                 player.SetCardColor(CardColor.White);
             }
-            if (deckManager != null)
+            if (deckManager)
             {
                 deckManager.ResetForNewFight();
             }
         }
 
-        Debug.Log($"Fight {index + 1}/{encounters.Count}: {data.enemyName} ({data.color}, {data.maxHealth} HP).");
+        Debug.Log($"Floor {RunManager.Instance.CurrentFloor}/{RunManager.Instance.TotalFloors}: {setup.titleOverride} ({setup.color}, {setup.scaledMaxHealth} HP).");
         UpdateIntent();
     }
 
@@ -339,9 +362,13 @@ public class TurnManager : MonoBehaviour
         }
 
         switchingFight = true;
-        if (deckManager != null)
+        if (deckManager)
         {
             deckManager.SetInputLocked(true);
+        }
+        if (hud)
+        {
+            hud.SetEndTurnInteractable(false);
         }
         if (enemyVisual)
         {
@@ -357,41 +384,65 @@ public class TurnManager : MonoBehaviour
         yield return new WaitForSeconds(pauseBetweenFights);
 
         RunManager run = RunManager.Instance;
+        bool wasBoss = activeEncounter != null && activeEncounter.isBoss;
+        bool wasElite = activeEncounter != null && activeEncounter.isElite;
+
         run.EncounterCompleted();
         if (player)
         {
             run.SavePlayerHealth(player.CurrentHealth, player.MaxHealth);
         }
 
-        int next = encounterIndex + 1;
-        if (next < encounters.Count)
+        if (wasElite)
         {
-            player.SetCardColor(CardColor.White);
-            List<GameObject> offers = run.RollCardRewards(rewardChoicesCount);
-            CardRewardUI.Show(offers, player, () =>
+            run.IncreaseMaxHealth(10);
+            if (player)
             {
-                // Later, this callback will open the Crossroads screen instead of directly loading `next`.
-                LoadEncounter(next, true);
-                if (hud)
+                player.SetHealthValues(run.PlayerCurrentHP, run.PlayerMaxHP);
+            }
+        }
+
+        if (wasBoss)
+        {
+            switchingFight = false;
+            battleOver = true;
+            UpdateIntent();
+            Sfx.Play(t => t.victory);
+            BattleUI.ShowEndScreen(
+                "Victory!",
+                $"You conquered the prism!",
+                new Color(1f, 0.85f, 0.2f),
+                "Main Menu",
+                Restart
+            );
+            yield break;
+        }
+
+        // Standard or Elite win: Draft a card, then open the Crossroads screen.
+        List<GameObject> offers = run.RollCardRewards(rewardChoicesCount);
+        CardRewardUI.Show(offers, player, () =>
+        {
+            CrossroadsUI.Show(player, chosenEncounter =>
+            {
+                if (chosenEncounter != null)
                 {
-                    hud.ShowBanner($"{encounters[next].enemyName.ToUpperInvariant()}  {next + 1}/{encounters.Count}", EnemyAccent);
+                    LoadEncounter(chosenEncounter, true);
+                    if (hud)
+                    {
+                        hud.ShowBanner($"{chosenEncounter.titleOverride.ToUpperInvariant()}  (STEP {run.CurrentFloor}/{run.TotalFloors})", EnemyAccent);
+                    }
                 }
                 switchingFight = false;
                 if (deckManager)
                 {
                     deckManager.SetInputLocked(false);
                 }
+                if (hud)
+                {
+                    hud.SetEndTurnInteractable(true);
+                }
             });
-        }
-        else
-        {
-            switchingFight = false;
-            battleOver = true;
-            UpdateIntent();
-            Sfx.Play(t => t.victory);
-            string subtitle = encounters.Count > 0 ? $"You beat all {encounters.Count} enemies." : "The enemy is defeated.";
-            BattleUI.ShowEndScreen("Victory!", subtitle, new Color(1f, 0.85f, 0.2f), "Play again", Restart);
-        }
+        });
     }
 
     private void HandlePlayerDied()
@@ -402,12 +453,12 @@ public class TurnManager : MonoBehaviour
         }
 
         battleOver = true;
-        if (deckManager != null)
+        if (deckManager)
         {
             deckManager.SetInputLocked(true);
         }
         UpdateIntent();
-        if (playerVisual != null)
+        if (playerVisual)
         {
             playerVisual.PlayDeath();
         }
@@ -418,9 +469,14 @@ public class TurnManager : MonoBehaviour
     {
         yield return new WaitForSeconds(0.8f);
         Sfx.Play(t => t.defeat);
-        EnemyData data = CurrentEnemy;
-        string killer = data != null ? data.enemyName : "the enemy";
-        BattleUI.ShowEndScreen("Defeat", $"You fell to {killer} in fight {encounterIndex + 1}.", new Color(1f, 0.35f, 0.35f), "Restart", Restart);
+        string killer = activeEncounter != null ? activeEncounter.titleOverride : "the enemy";
+        BattleUI.ShowEndScreen(
+            "Defeat",
+            $"You fell to {killer} on step {RunManager.Instance.CurrentFloor}.",
+            new Color(1f, 0.35f, 0.35f),
+            "Main Menu",
+            Restart
+        );
     }
 
     private void Restart()
@@ -429,13 +485,12 @@ public class TurnManager : MonoBehaviour
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
-    // Title for the enemy's status panel, e.g. "SQUARE  1/3".
     private string EnemyTitle()
     {
-        EnemyData data = CurrentEnemy;
-        string enemyName = data != null ? data.enemyName : (enemy != null ? enemy.gameObject.name : "Enemy");
-        string fight = encounters.Count > 0 ? $"  {encounterIndex + 1}/{encounters.Count}" : "";
-        return enemyName.ToUpperInvariant() + fight;
+        string title = activeEncounter != null
+            ? activeEncounter.titleOverride
+            : (enemy ? enemy.gameObject.name : "Enemy");
+        return $"{title.ToUpperInvariant()}  {RunManager.Instance.CurrentFloor}/{RunManager.Instance.TotalFloors}";
     }
 
     private static EntityVisual FindVisualFor(BattleEntity entity)
@@ -454,4 +509,5 @@ public class TurnManager : MonoBehaviour
         Debug.LogWarning($"TurnManager: no EntityVisual found for {entity.name}, its animations won't play.");
         return null;
     }
+    #endregion
 }
