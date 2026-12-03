@@ -262,7 +262,7 @@ public class TurnManager : MonoBehaviour
     private EnemyMove CurrentMove()
     {
         EnemyData data = CurrentEnemy;
-        if (@data || data.moves.Count == 0)
+        if (!data || data.moves.Count == 0)
         {
             return new EnemyMove(EnemyMoveType.Attack, enemyAttackDamage);
         }
